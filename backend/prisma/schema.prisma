@@ -1,0 +1,68 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Ticket {
+  id                  String   @id @default(cuid())
+  haloId              String   @unique
+  titre               String
+  description         String
+  priorite            String
+  statut              String
+  typeTicket          String
+  client              String
+  competencesRequises String
+  plannedDate         DateTime?
+  plannedDurationMin  Int?
+  technicianId        String?
+  outlookEventId      String?
+  slaDeadline         DateTime?
+  createdAt           DateTime @default(now())
+  syncedAt            DateTime?
+
+  technician  Technician?  @relation(fields: [technicianId], references: [id])
+  proposals   Proposal[]
+}
+
+model Technician {
+  id            String   @id @default(cuid())
+  haloAgentId   String   @unique
+  nom           String
+  email         String   @unique
+  competences   String
+  chargeMaxJours Int     @default(5)
+  actif         Boolean  @default(true)
+
+  tickets   Ticket[]
+  proposals Proposal[]
+}
+
+model Proposal {
+  id                  String   @id @default(cuid())
+  ticketId            String
+  technicianId        String
+  proposedDate        DateTime
+  proposedDurationMin Int
+  score               Float
+  scoreDetail         String
+  statut              String
+  createdAt           DateTime @default(now())
+  validatedAt         DateTime?
+
+  ticket     Ticket     @relation(fields: [ticketId], references: [id])
+  technician Technician @relation(fields: [technicianId], references: [id])
+}
+
+model Log {
+  id        String   @id @default(cuid())
+  level     String
+  service   String
+  message   String
+  details   String?
+  createdAt DateTime @default(now())
+}
